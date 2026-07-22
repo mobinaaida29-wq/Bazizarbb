@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>بازی آموزشی ضرب</title>
+
+<style>
+body{
+font-family:tahoma;
+background:linear-gradient(#8ed6ff,#ffffff);
+text-align:center;
+padding:20px;
+}
+
+.box{
+background:white;
+max-width:650px;
+margin:auto;
+padding:25px;
+border-radius:30px;
+box-shadow:0 0 20px #999;
+}
+
+h1{
+color:#1565c0;
+}
+
+button{
+background:#4caf50;
+color:white;
+border:none;
+padding:12px 25px;
+border-radius:15px;
+font-size:18px;
+cursor:pointer;
+}
+
+input,select{
+padding:10px;
+font-size:18px;
+border-radius:10px;
+margin:5px;
+}
+
+.playerBox{
+margin:10px;
+}
+
+.robot{
+font-size:70px;
+animation:move 1s infinite alternate;
+}
+
+@keyframes move{
+from{transform:translateY(0);}
+to{transform:translateY(-15px);}
+}
+
+#game{
+display:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>🎮 بازی آموزشی ضرب</h1>
+
+<h3>👩‍🏫 سازنده: زهرا تقی‌لو</h3>
+
+<div id="start">
+
+<h2>انتخاب نوع بازی</h2>
+
+<select id="players" onchange="createNames()">
+<option value="1">🧒 یک نفره</option>
+<option value="2">👧👦 دو نفره</option>
+<option value="3">👧👦👦 سه نفره</option>
+<option value="4">👧👦👧👦 چهار نفره</option>
+</select>
+
+
+<div id="names"></div>
+
+
+<h2>انتخاب تعداد دور بازی</h2>
+
+<select id="rounds">
+<option>10</option>
+<option>20</option>
+<option>30</option>
+<option>40</option>
+<option>50</option>
+<option>60</option>
+<option>70</option>
+<option>80</option>
+<option>90</option>
+<option>100</option>
+</select>
+
+<br>
+
+<button onclick="startGame()">شروع بازی 🚀</button>
+
+</div>
+
+
+<div id="game">
+
+<div class="robot">🤖</div>
+
+<h2 id="playerTurn"></h2>
+
+<h1 id="question"></h1>
+
+<input id="answer" type="number">
+
+<br>
+
+<button onclick="checkAnswer()">ثبت جواب</button>
+
+<p id="message"></p>
+
+</div>
+
+
+</div><script>
+
+let playerNames = [];
+let scores = [];
+let currentPlayer = 0;
+let currentRound = 0;
+let totalRounds = 10;
+let num1 = 0;
+let num2 = 0;
+
+
+function createNames(){
+
+    let count = Number(document.getElementById("players").value);
+    let box = document.getElementById("names");
+
+    box.innerHTML = "";
+
+    for(let i=1; i<=count; i++){
+
+        box.innerHTML += 
+        `
+        <div class="playerBox">
+        <input id="name${i}" placeholder="نام بازیکن ${i}">
+        </div>
+        `;
+
+    }
+}
+
+
+createNames();
+
+
+
+function startGame(){
+
+    let count = Number(document.getElementById("players").value);
+
+    playerNames = [];
+    scores = [];
+
+
+    for(let i=1; i<=count; i++){
+
+        let name = document.getElementById("name"+i).value;
+
+        if(name==""){
+            name = "بازیکن "+i;
+        }
+
+        playerNames.push(name);
+        scores.push(0);
+
+    }
+
+
+    totalRounds = Number(document.getElementById("rounds").value);
+
+    document.getElementById("start").style.display="none";
+    document.getElementById("game").style.display="block";
+
+
+    nextQuestion();
+
+}
+
+
+
+function nextQuestion(){
+
+    if(currentRound >= totalRounds){
+
+        endGame();
+        return;
+
+    }
+
+
+    currentPlayer = currentRound % playerNames.length;
+
+
+    document.getElementById("playerTurn").innerHTML =
+    "⭐ نوبت: " + playerNames[currentPlayer];
+
+
+    num1 = Math.floor(Math.random()*10)+1;
+    num2 = Math.floor(Math.random()*10)+1;
+
+
+    document.getElementById("question").innerHTML =
+    num1 + " × " + num2 + " = ؟";
+
+
+    document.getElementById("answer").value="";
+
+
+    currentRound++;
+
+}
+
+
+
+function checkAnswer(){
+
+    let userAnswer =
+    Number(document.getElementById("answer").value);
+
+
+
+    if(userAnswer == num1*num2){
+
+        scores[currentPlayer]+=10;
+
+        document.getElementById("message").innerHTML =
+        "🎉 آفرین! جواب درست بود +۱۰ امتیاز";
+
+    }
+    else{
+
+        document.getElementById("message").innerHTML =
+        "❌ جواب درست: " + (num1*num2);
+
+    }
+
+
+    setTimeout(nextQuestion,1000);
+
+}function endGame(){
+
+document.getElementById("game").innerHTML=
+
+`
+<h1>🏆 پایان بازی</h1>
+
+<h2>نتیجه بازیکنان</h2>
+
+<div id="result"></div>
+
+<h2>🎁 جایزه و مرحله بعدی</h2>
+
+<p>
+بازیکن برتر وارد مرحله بعد می‌شود ⭐
+</p>
+
+<button onclick="location.reload()">
+بازی دوباره 🔄
+</button>
+
+`;
+
+
+let result="";
+
+let maxScore=Math.max(...scores);
+
+
+for(let i=0;i<playerNames.length;i++){
+
+let medal="";
+
+if(scores[i]==maxScore){
+
+medal="🏆";
+
+}
+
+
+result +=
+
+`
+<h3>
+${medal} ${playerNames[i]} : ${scores[i]} امتیاز
+</h3>
+`;
+
+}
+
+
+document.getElementById("result").innerHTML=result;
+
+
+}
+
+</script>
+
+</body>
+</html>
